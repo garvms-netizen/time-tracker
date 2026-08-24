@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Time Mgmt">
+<meta name="application-name" content="Time Management App">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+</head>
+<body>
+<title>Time Management App</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --card2:#eef1f6; --line:#dde3ea;
+  --tx:#111a24; --dim:#5c6a7a; --acc:#2a78d6; --ok:#157f47; --no:#c62828;
+  --track:#e6eaf0; --notch:#8d97a5; --cell:#e9edf2; --edge:#c3ccd6;
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:78px}
+.wrap{max-width:540px;margin:0 auto;padding:14px 14px 0}
+h1,h2,h3{margin:0;font-weight:650}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+input[type=time]{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.sp{flex:1;min-width:0}
+.dim{color:var(--dim)}
+.sm{font-size:12.5px}
+.xs{font-size:11.5px}
+h3.sm{letter-spacing:.09em;font-weight:600;font-size:11px}
+
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top .nav{width:38px;height:38px;border-radius:12px;background:var(--card);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:17px;color:var(--dim)}
+.top .nav:active{background:var(--card2)}
+.dt{flex:1;text-align:center;line-height:1.15}
+.dt b{font-size:17px;display:block;letter-spacing:-.01em}
+
+/* ---- log form ---- */
+.field{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.field .lbl{width:66px;font-size:11px;color:var(--dim);letter-spacing:.09em;flex:none}
+.field input[type=time]{flex:1;min-width:0}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:9px;
+  padding:9px 11px;font-size:12.5px;color:var(--dim);flex:none}
+.chip:active{background:#e1e7ee}
+.prev{font-size:12.5px;color:var(--dim);margin:10px 0 13px;font-variant-numeric:tabular-nums}
+.prev b{color:var(--tx);font-weight:600}
+.prev.bad,.prev .bad{color:#9a6b06}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat{background:var(--card2);border:1px solid var(--line);border-radius:13px;
+  padding:11px 5px;font-size:12.5px;font-weight:550;line-height:1.25;
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:68px;justify-content:center}
+.cat:active{transform:scale(.96)}
+.cat.on{background:#e7f0fc;border-width:2px;padding:10px 4px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.add{display:block;width:100%;padding:14px;border-radius:13px;margin-top:12px;
+  background:var(--acc);color:#fff;font-weight:650;font-size:14.5px;border:0}
+.add[disabled]{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+
+/* ---- timeline ---- */
+.seg{display:flex;align-items:stretch;gap:11px;padding:9px 4px;border-radius:11px}
+.seg:active{background:var(--card2)}
+.bar{width:4px;border-radius:3px;flex:none}
+.seg .nm{font-weight:550}
+.seg .tm{font-size:12.5px;color:var(--dim);margin-top:1px;font-variant-numeric:tabular-nums}
+.dur{font-size:12.5px;color:var(--dim);align-self:center;font-variant-numeric:tabular-nums}
+.gap{opacity:.42}
+.empty{color:var(--dim);font-size:13.5px;text-align:center;padding:18px 8px}
+
+/* ---- stats ---- */
+.seg-tabs{display:flex;gap:6px;background:var(--card2);padding:4px;border-radius:12px;margin-bottom:14px}
+.seg-tabs button{flex:1;padding:8px;border-radius:9px;font-size:13px;color:var(--dim)}
+.seg-tabs button.on{background:var(--card);color:var(--tx);font-weight:600}
+.pie{display:block;width:100%;max-width:230px;margin:2px auto 14px}
+.lg{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lg:last-child{border-bottom:0}
+.lg .nm{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .v{font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;flex:none}
+.lg .v.h{width:48px}
+.lg .v.p{width:42px;color:var(--dim)}
+.mt{display:flex;align-items:center;gap:9px;padding:8px 0}
+.mt .nm{width:92px;font-size:12.5px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;display:block;height:9px;background:var(--track);border-radius:5px;position:relative;min-width:40px}
+.fill{display:block;height:100%;border-radius:5px}
+.tgt{position:absolute;top:-3.5px;width:2px;height:16px;background:var(--notch);border-radius:1px}
+.mt .v{width:46px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;flex:none}
+.mk{width:15px;text-align:center;font-size:13px;flex:none}
+/* very narrow screens: give the name its own line rather than clipping it */
+@media (max-width:359px){
+  .lg .nm{white-space:normal;line-height:1.25}
+  .mt{flex-wrap:wrap}
+  .mt .nm{width:100%;margin-bottom:1px}
+}
+
+.gr{display:flex;gap:4px;align-items:center;margin-bottom:3px}
+.gr .d{width:32px;font-size:10px;color:var(--dim);flex:none;font-variant-numeric:tabular-nums}
+.gcells{display:grid;grid-template-columns:repeat(24,1fr);gap:1.5px;flex:1}
+.gc{height:13px;border-radius:2px;background:var(--cell)}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(244,246,249,.94);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:50}
+nav .in{max-width:540px;margin:0 auto;display:flex}
+nav button{flex:1;padding:6px;font-size:11px;color:var(--dim);
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--acc)}
+nav .ic{font-size:18px;line-height:1}
+
+.scrim{position:fixed;inset:0;background:rgba(17,26,36,.38);z-index:60;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--card);
+  border-radius:20px 20px 0 0;border-top:1px solid var(--line);
+  padding:16px 16px max(20px,env(safe-area-inset-bottom));
+  max-width:540px;margin:0 auto;transform:translateY(101%);transition:transform .2s ease;
+  max-height:86vh;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:38px;height:4px;background:var(--edge);border-radius:2px;margin:0 auto 14px}
+.btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;
+  background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:14px;margin-top:9px}
+.btn.pri{background:var(--acc);color:#fff;border-color:transparent}
+.btn.dgr{color:var(--no)}
+.clash{display:flex;align-items:center;gap:10px;background:var(--card2);
+  border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:8px}
+.clash .nm{font-weight:600;font-size:13.5px}
+.clash .tm{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);
+  background:#111a24;color:#f4f6f9;padding:9px 15px;border-radius:999px;font-size:13px;
+  font-weight:600;z-index:80;opacity:0;transition:.22s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.warn{background:#fdf1dc;border:1px solid #e6c184;color:#6d4a06;
+  padding:11px 13px;border-radius:12px;font-size:12.5px;margin-bottom:12px}
+textarea{width:100%;height:130px;background:var(--card2);color:var(--tx);
+  border:1px solid var(--line);border-radius:11px;padding:10px;font:12px/1.4 ui-monospace,monospace}
+.set{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set .nm{flex:1;font-size:13.5px;min-width:0}
+.set input[type=text]{width:100%;padding:7px 9px;font-size:13px}
+.set input[type=number]{width:58px;padding:7px 6px;font-size:13px;text-align:center;flex:none}
+.set select{padding:7px 6px;font-size:12.5px;flex:none}
+</style>
+
+<div class="wrap">
+  <div id="banner"></div>
+  <div id="view"></div>
+</div>
+
+<nav><div class="in">
+  <button data-v="log"><span class="ic">&#9719;</span>Log</button>
+  <button data-v="stats"><span class="ic">&#9636;</span>Stats</button>
+  <button data-v="more"><span class="ic">&#9881;</span>More</button>
+</div></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* Categorical hues, dark-surface steps, in a validated order:
+   adjacent pairs clear the colour-blind and normal-vision separation floors.
+   Categories past the eighth reuse a hue and add a stripe, so identity never
+   rests on a colour nobody can tell apart. */
+var HUES=["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#008300","#4a3aa7","#e34948"];
+function slotColor(n){ return HUES[(n-1)%HUES.length]; }
+function slotTex(n){ return Math.floor((n-1)/HUES.length); }
+
+var DEF_CATS=[
+ {i:1,n:"Deep Focus",  t:10, g:"min"},
+ {i:2,n:"Social Media",t:1,  g:"max"},
+ {i:3,n:"Sleep",       t:6,  g:"min"},
+ {i:4,n:"Lectures",    t:4,  g:"min"},
+ {i:5,n:"Routine Work",t:2,  g:"max"},
+ {i:6,n:"Planning",    t:1,  g:"min"},
+ {i:7,n:"Time Pass",   t:0,  g:"max"},
+ {i:8,n:"Family Time", t:0,  g:"none"},
+ {i:9,n:"Travel",      t:0,  g:"none"}
+].map(function(c,n){ c.c=slotColor(n+1); c.x=slotTex(n+1); return c; });
+
+var KEY="hr1", S=null, noStore=false;
+
+/* ---------- storage ---------- */
+function defState(){
+  return {v:3,cfg:{ds:420,carry:1,hero:1,bk:0,pin:"",cats:JSON.parse(JSON.stringify(DEF_CATS))},d:{}};
+}
+function load(){
+  var rawv=null;
+  try{ rawv=localStorage.getItem(KEY); }catch(e){ noStore=true; }
+  try{ S=rawv?JSON.parse(rawv):null; }catch(e){ S=null; }
+  if(S && S.v===2 && S.d && S.cfg) S.v=3;           /* keep logged days across the bump */
+  if(!S||S.v!==3) S=defState();
+  if(!S.cfg) S.cfg=defState().cfg;
+  if(!S.cfg.cats||!S.cfg.cats.length) S.cfg.cats=defState().cfg.cats;
+  if(typeof S.cfg.ds!=="number") S.cfg.ds=420;
+  if(!S.cfg.hero) S.cfg.hero=1;
+  if(!S.cfg.bk) S.cfg.bk=0;
+  if(typeof S.cfg.pin!=="string") S.cfg.pin="";
+  if(!S.d) S.d={};
+  restep();
+}
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); }
+  catch(e){ noStore=true; drawBanner(); }
+}
+function bytes(){ try{ return JSON.stringify(S).length; }catch(e){ return 0; } }
+/* colours belong to the slot, not the saved blob, so re-derive them each load */
+function restep(){
+  for(var q=0;q<S.cfg.cats.length;q++){
+    S.cfg.cats[q].c=slotColor(q+1); S.cfg.cats[q].x=slotTex(q+1);
+  }
+}
+function backupAge(){
+  if(!S.cfg.bk) return null;
+  return Math.floor((Date.now()-S.cfg.bk)/86400000);
+}
+function markBackedUp(){ S.cfg.bk=Date.now(); save(); }
+/* A screen lock, not encryption. It stops someone who picks up your phone;
+   it does not protect the file itself, and it never leaves this device. */
+function pinHash(t){
+  var h=5381;
+  for(var i=0;i<t.length;i++) h=(((h*33)>>>0) ^ t.charCodeAt(i))>>>0;
+  return h.toString(36);
+}
+/* hand the browser a file. Two routes: a plain link when this is the file on
+   your phone, and the host's save prompt when it is running inside a viewer
+   that will not let a page download on its own. Copy stays as the fallback. */
+function anchorSave(name,text,mime){
+  try{
+    var b=new Blob([text],{type:mime}), u=URL.createObjectURL(b);
+    var a=document.createElement("a");
+    a.href=u; a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(u); },800);
+    return true;
+  }catch(e){ return false; }
+}
+function saveFile(name,text,mime,done){
+  if(window.claude && typeof window.claude.use==="function"){
+    window.claude.use("downloads").then(function(dl){
+      if(!dl){ done(anchorSave(name,text,mime)); return; }
+      dl.save({filename:name,data:text}).then(
+        function(){ done(true); },
+        function(err){
+          var c=err&&err.code;
+          if(c==="extension_not_enabled" && name.slice(-4)===".csv"){
+            dl.save({filename:name.slice(0,-4)+".txt",data:text}).then(
+              function(){ done(true); }, function(){ done(false,c); });
+            return;
+          }
+          done(false,c);
+        });
+    },function(){ done(anchorSave(name,text,mime)); });
+    return;
+  }
+  done(anchorSave(name,text,mime));
+}
+/* Android's share sheet: the two-tap route into Drive, Gmail or Keep.
+   Needs a secure context and a real user tap, so it is offered, then reported
+   on honestly if the phone does not support it. */
+function shareFile(name,text,mime,done){
+  try{
+    if(navigator.share && navigator.canShare && typeof File==="function"){
+      var f=new File([text],name,{type:mime});
+      if(navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:name}).then(
+          function(){ done(true); },
+          function(e){ done(false, (e&&e.name==="AbortError")?"declined":"failed"); });
+        return;
+      }
+    }
+  }catch(e){}
+  done(false,"unsupported");
+}
+function shareMsg(code){
+  return code==="declined" ? "Sharing cancelled"
+    : code==="unsupported" ? "This browser cannot share files — use Download"
+    : "Could not share — use Download instead";
+}
+function saveMsg(code){
+  return code==="declined" ? "Save cancelled"
+    : code==="too_large" ? "Too big to save — copy instead"
+    : "Could not save here — copy instead";
+}
+
+/* ---------- time ---------- */
+function p2(n){ return (n<10?"0":"")+n; }
+function dk(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
+function pdk(s){ var a=s.split("-"); return new Date(+a[0],+a[1]-1,+a[2]); }
+function shift(k,n){ var d=pdk(k); d.setDate(d.getDate()+n); return dk(d); }
+function todayKey(){
+  var n=new Date(), m=n.getHours()*60+n.getMinutes(), d=new Date(n);
+  if(m<S.cfg.ds) d.setDate(d.getDate()-1);
+  return dk(d);
+}
+function nowOff(){ var n=new Date(); return ((n.getHours()*60+n.getMinutes())-S.cfg.ds+1440)%1440; }
+function clock(off){ var m=((off%1440)+S.cfg.ds)%1440; return p2(Math.floor(m/60))+":"+p2(m%60); }
+function offOf(hhmm){ var a=hhmm.split(":"); return ((+a[0]*60+ +a[1])-S.cfg.ds+1440)%1440; }
+function rawMin(hhmm){ var a=hhmm.split(":"); return +a[0]*60+ +a[1]; }
+function dur(m){ var h=Math.floor(m/60), r=m%60; return (h?h+"h":"")+(h&&r?" ":"")+(r||!h?r+"m":""); }
+function hrs(m){ return Math.round(m/6)/10; }
+function cat(i){
+  var L=S.cfg.cats;
+  for(var j=0;j<L.length;j++) if(L[j].i===i) return L[j];
+  return {i:i,n:"?",c:"#5b6673",x:0,t:0,g:"none"};
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+/* a swatch: flat colour, or striped once a hue is on its second use */
+function swatch(c){
+  return c.x ? "background:"+c.c+";background-image:repeating-linear-gradient(45deg,"
+      + "rgba(0,0,0,.34) 0 2px,transparent 2px 5px)"
+    : "background:"+c.c;
+}
+function niceDate(k){
+  var d=pdk(k), t=todayKey();
+  var W=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var lbl=(k===t)?"Today":(k===shift(t,-1)?"Yesterday":W[d.getDay()]);
+  return {a:lbl,b:d.getDate()+" "+M[d.getMonth()]+" "+d.getFullYear()};
+}
+
+/* ---------- blocks: {s,e,c} stored as "s-e:c,s-e:c" ---------- */
+function getSegs(k){
+  var s=S.d[k]; if(!s) return [];
+  return s.split(",").filter(Boolean).map(function(x){
+    var p=x.split(":"), r=p[0].split("-");
+    return {s:+r[0], e:+r[1], c:+p[1]}; });
+}
+function setSegs(k,a){
+  a=a.filter(function(g){ return g.e>g.s && g.s>=0 && g.e<=1440; })
+     .sort(function(x,y){ return x.s-y.s || x.e-y.e; });
+  var o=[];
+  for(var i=0;i<a.length;i++){
+    var L=o.length?o[o.length-1]:null;
+    if(L && L.c===a[i].c && a[i].s<=L.e) L.e=Math.max(L.e,a[i].e);
+    else o.push({s:a[i].s,e:a[i].e,c:a[i].c});
+  }
+  if(o.length) S.d[k]=o.map(function(g){ return g.s+"-"+g.e+":"+g.c; }).join(",");
+  else delete S.d[k];
+  save();
+}
+function clashes(k,s,e,skip){
+  var a=getSegs(k), out=[];
+  for(var i=0;i<a.length;i++){
+    if(i===skip) continue;
+    if(a[i].e>s && a[i].s<e) out.push(a[i]);
+  }
+  return out;
+}
+/* the new block wins: whatever it overlaps is trimmed around it */
+function addBlock(k,s,e,c){
+  if(e===0) e=1440;
+  if(e<=s) return false;
+  var a=getSegs(k), out=[], i;
+  for(i=0;i<a.length;i++){
+    var g=a[i];
+    if(g.e<=s || g.s>=e){ out.push(g); continue; }
+    if(g.s<s) out.push({s:g.s,e:s,c:g.c});
+    if(g.e>e) out.push({s:e,e:g.e,c:g.c});
+  }
+  out.push({s:s,e:e,c:c});
+  var carried=false;
+  if(!a.length && s===0 && S.cfg.carry) carried=carryBack(k,c);
+  setSegs(k,out);
+  return carried;
+}
+function carryBack(k,c){
+  var pk=shift(k,-1), pa=getSegs(pk);
+  if(!pa.length) return false;
+  var end=0;
+  for(var i=0;i<pa.length;i++) if(pa[i].e>end) end=pa[i].e;
+  if(end>=1440) return false;
+  pa.push({s:end,e:1440,c:c}); setSegs(pk,pa); return true;
+}
+function lastEnd(k){
+  var a=getSegs(k), e=0;
+  for(var i=0;i<a.length;i++) if(a[i].e>e) e=a[i].e;
+  return e;
+}
+/* start of the earliest stretch that is still unlogged, or 0 for a full day */
+function nextGap(k){
+  var a=getSegs(k), cur=0;
+  for(var i=0;i<a.length;i++){
+    if(a[i].s>cur) return cur;
+    if(a[i].e>cur) cur=a[i].e;
+  }
+  return cur<1440 ? cur : 0;
+}
+function minutesOf(k){
+  var m=new Uint8Array(1440), a=getSegs(k);
+  for(var i=0;i<a.length;i++) m.fill(a[i].c,a[i].s,Math.min(a[i].e,1440));
+  return m;
+}
+function totals(keys){
+  var t={},logged=0;
+  for(var n=0;n<keys.length;n++){
+    var a=getSegs(keys[n]);
+    for(var i=0;i<a.length;i++){ var d=a[i].e-a[i].s; t[a[i].c]=(t[a[i].c]||0)+d; logged+=d; }
+  }
+  t._=logged; return t;
+}
+function keysBack(n){
+  var out=[],k=todayKey();
+  for(var i=0;i<n;i++){ out.push(k); k=shift(k,-1); }
+  return out;
+}
+function domHour(m,h){
+  var cnt={},best=0,bc=0;
+  for(var i=h*60;i<h*60+60;i++){
+    var v=m[i]; if(!v) continue;
+    cnt[v]=(cnt[v]||0)+1; if(cnt[v]>best){best=cnt[v];bc=v;}
+  }
+  return bc;
+}
+function readSpan(fromId,toId){
+  var f=document.getElementById(fromId), u=document.getElementById(toId);
+  if(!f||!u||!f.value||!u.value) return null;
+  var s=offOf(f.value), e=offOf(u.value);
+  if(e===0) e=1440;
+  return {s:s,e:e,bad:e<=s};
+}
+
+/* ---------- ui state ---------- */
+var view="log", day=null, period=7, picked=0, pending=null, locked=false;
+/* Chrome offers the install prompt only over https with a manifest and a
+   service worker; opened as a plain file it never fires, so say so instead. */
+var installEvt=null;
+function standalone(){
+  try{
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+      || navigator.standalone===true;
+  }catch(e){ return false; }
+}
+if(typeof window!=="undefined" && window.addEventListener){
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault(); installEvt=e;
+    if(view==="more" && !locked) drawMore();
+  });
+  window.addEventListener("appinstalled",function(){
+    installEvt=null;
+    if(view==="more" && !locked) drawMore();
+  });
+}
+var $view=document.getElementById("view");
+
+function drawBanner(){
+  document.getElementById("banner").innerHTML = noStore
+    ? '<div class="warn"><b>Storage is blocked here.</b> This preview will not keep your data. '
+      + 'Open the file in Chrome or Safari itself and it saves normally.</div>'
+    : "";
+}
+function drawLock(){
+  document.getElementById("banner").innerHTML="";
+  $view.innerHTML='<div class="card" style="margin-top:56px;text-align:center">'
+   + '<h3 style="margin-bottom:6px">Enter your code</h3>'
+   + '<div class="sm dim" style="margin-bottom:16px">This app is locked on this phone.</div>'
+   + '<input type="password" inputmode="numeric" id="pin" autocomplete="off"'
+   +   ' style="width:158px;text-align:center;letter-spacing:7px;font-size:19px">'
+   + '<button class="btn pri" id="unlock" style="margin-top:14px">Unlock</button>'
+   + '<button class="btn" id="forgot">I forgot my code</button></div>';
+  var nv=document.querySelector("nav"); if(nv) nv.style.display="none";
+  var f=document.getElementById("pin");
+  if(f) f.onkeydown=function(e){ if(e.key==="Enter") tryUnlock(); };
+}
+function tryUnlock(){
+  var f=document.getElementById("pin");
+  if(!f) return;
+  if(pinHash(f.value)===S.cfg.pin){
+    locked=false;
+    var nv=document.querySelector("nav"); if(nv) nv.style.display="";
+    draw();
+  }else{
+    f.value=""; toast("That code did not match");
+  }
+}
+function draw(){
+  if(locked){ drawLock(); return; }
+  drawBanner();
+  if(view==="log") drawLog();
+  else if(view==="stats") drawStats();
+  else drawMore();
+  var nb=document.querySelectorAll("nav button");
+  for(var i=0;i<nb.length;i++) nb[i].className = nb[i].getAttribute("data-v")===view?"on":"";
+}
+
+/* ---------- log ---------- */
+function drawLog(){
+  var k=day, segs=getSegs(k), nd=niceDate(k), isToday=(k===todayKey());
+  /* full means every minute is covered, not merely that some block reaches
+     the end of the day — a day with a hole in the middle is not full */
+  var end=lastEnd(k), full=(totals([k])._>=1440);
+  var from=(end<1440)?end:nextGap(k), to=Math.min(from+60,1440), h="", i;
+
+  h+='<div class="top">'
+   + '<button class="nav" data-go="-1">&lsaquo;</button>'
+   + '<div class="dt"><b>'+nd.a+'</b><span class="dim sm">'+nd.b+'</span></div>'
+   + '<button class="nav" data-go="1"'+(isToday?' style="opacity:.25"':'')+'>&rsaquo;</button>'
+   + '</div>';
+
+  h+='<div class="card">'
+   + '<div class="field"><span class="lbl">STARTED</span>'
+   +   '<input type="time" id="fin" value="'+clock(from)+'">'
+   +   (isToday?'<button class="chip" data-now="fin">now</button>':'')
+   + '</div>'
+   + '<div class="field"><span class="lbl">UNTIL</span>'
+   +   '<input type="time" id="uin" value="'+clock(to)+'">'
+   +   (isToday?'<button class="chip" data-now="uin">now</button>':'')
+   + '</div>'
+   + '<div class="prev" id="prev"></div>'
+   + '<div class="cats">';
+  var L=S.cfg.cats;
+  for(i=0;i<L.length;i++){
+    h+='<button class="cat'+(picked===L[i].i?" on":"")+'" data-cat="'+L[i].i+'"'
+     + (picked===L[i].i?' style="border-color:'+L[i].c+'"':'')+'>'
+     + '<span class="dot" style="'+swatch(L[i])+'"></span>'+esc(L[i].n)+'</button>';
+  }
+  h+='</div><button class="add" id="addbtn"'+(picked?"":" disabled")+'>'
+   + (picked?"Add block &middot; "+esc(cat(picked).n):"Pick a category")+'</button>'
+   + (full?'<div class="hint">every hour of this day is logged &mdash; tap a block below to change it, '
+        + 'or add one over the top and choose which wins</div>':"")
+   + '</div>';
+
+  h+='<div class="card">';
+  if(!segs.length){
+    h+='<div class="empty">Nothing logged yet.<br>Set both times, pick a category, add the block.</div>';
+  }else{
+    var cur=0;
+    for(i=0;i<segs.length;i++){
+      if(segs[i].s>cur) h+=gapRow(cur,segs[i].s);
+      var c=cat(segs[i].c);
+      h+='<div class="seg" data-seg="'+i+'">'
+       + '<div class="bar" style="'+swatch(c)+'"></div>'
+       + '<div class="sp"><div class="nm">'+esc(c.n)+'</div>'
+       + '<div class="tm">'+clock(segs[i].s)+' &rarr; '+clock(segs[i].e)+'</div></div>'
+       + '<div class="dur">'+dur(segs[i].e-segs[i].s)+'</div></div>';
+      cur=segs[i].e;
+    }
+    var tail = isToday ? Math.max(nowOff(),cur) : 1440;
+    if(tail>cur) h+=gapRow(cur,tail,isToday);
+  }
+  h+='</div>';
+  $view.innerHTML=h;
+  updatePrev();
+}
+/* repaint the selection without rebuilding the card, so typed times survive */
+function paintPick(){
+  var bs=document.querySelectorAll("[data-cat]"), i;
+  for(i=0;i<bs.length;i++){
+    var v=+bs[i].getAttribute("data-cat");
+    bs[i].className = (v===picked) ? "cat on" : "cat";
+    bs[i].style.borderColor = (v===picked) ? cat(v).c : "";
+  }
+  var b=document.getElementById("addbtn");
+  if(!b) return;
+  if(picked){ b.removeAttribute("disabled"); b.innerHTML="Add block &middot; "+esc(cat(picked).n); }
+  else { b.setAttribute("disabled","disabled"); b.innerHTML="Pick a category"; }
+}
+function gapRow(a,b,openEnded){
+  return '<div class="seg gap"><div class="bar" style="background:var(--edge)"></div>'
+   + '<div class="sp"><div class="nm">Not logged</div><div class="tm">'+clock(a)+' &rarr; '
+   + (openEnded?"now":clock(b))+'</div></div><div class="dur">'+dur(b-a)+'</div></div>';
+}
+function updatePrev(){
+  var el=document.getElementById("prev"); if(!el) return;
+  var sp=readSpan("fin","uin");
+  if(!sp){ el.className="prev"; el.innerHTML="&nbsp;"; return; }
+  if(sp.bad){ el.className="prev bad"; el.innerHTML="&ldquo;until&rdquo; has to come after &ldquo;started&rdquo;"; return; }
+  var cl=clashes(day,sp.s,sp.e,-1);
+  el.className="prev";
+  el.innerHTML="that block is <b>"+dur(sp.e-sp.s)+"</b> long"
+    + (cl.length?' &middot; <span class="bad">overlaps '+esc(cat(cl[0].c).n)+'</span>':"");
+}
+
+/* ---------- donut ---------- */
+function donut(rows,total,hero){
+  if(!total) return '<div class="empty">Nothing logged in this stretch yet.</div>';
+  var R=100, ro=88, ri=52, a=-Math.PI/2, s="", defs="", i;
+  var gap = rows.length>1 ? 2/((ro+ri)/2) : 0;   /* a 2px breather between slices */
+  for(i=0;i<rows.length;i++){
+    var c=rows[i].cat;
+    if(c.x) defs+='<pattern id="tx'+c.i+'" width="6" height="6" patternUnits="userSpaceOnUse"'
+      + ' patternTransform="rotate(45)"><rect width="6" height="6" fill="'+c.c+'"/>'
+      + '<rect width="2" height="6" fill="rgba(0,0,0,.34)"/></pattern>';
+  }
+  for(i=0;i<rows.length;i++){
+    var frac=rows[i].m/total, a0=a+gap/2, a1=a+frac*2*Math.PI-gap/2;
+    a += frac*2*Math.PI;
+    if(a1<=a0) continue;
+    var fill = rows[i].cat.x ? "url(#tx"+rows[i].cat.i+")" : rows[i].cat.c;
+    if(rows.length===1||frac>0.999){
+      s+='<circle cx="'+R+'" cy="'+R+'" r="'+((ro+ri)/2)+'" fill="none" stroke="'+fill
+       + '" stroke-width="'+(ro-ri)+'"><title>'+esc(rows[i].cat.n)+' 100%</title></circle>';
+      continue;
+    }
+    var lg=(a1-a0)>Math.PI?1:0;
+    s+='<path d="M'+px(R,a0,ro)+' A'+ro+' '+ro+' 0 '+lg+' 1 '+px(R,a1,ro)
+     + ' L'+px(R,a1,ri)+' A'+ri+' '+ri+' 0 '+lg+' 0 '+px(R,a0,ri)+' Z" fill="'+fill+'">'
+     + '<title>'+esc(rows[i].cat.n)+' &middot; '+hrs(rows[i].m).toFixed(1)+'h &middot; '
+     + Math.round(frac*100)+'%</title></path>';
+  }
+  return '<svg class="pie" viewBox="0 0 200 200" role="img" aria-label="share of logged time by category">'
+   + (defs?'<defs>'+defs+'</defs>':'')
+   + s
+   + '<text x="100" y="100" text-anchor="middle" fill="#111a24" font-size="34" font-weight="700"'
+   + ' font-family="system-ui,sans-serif">'+(hero?hero.pct:0)+'%</text>'
+   + '<text x="100" y="120" text-anchor="middle" fill="#5c6a7a" font-size="9.5"'
+   + ' letter-spacing="1.1" font-family="system-ui,sans-serif">'
+   + esc(hero?hero.name.toUpperCase().slice(0,15).replace(/\s+$/,""):"")+'</text></svg>';
+}
+function px(R,a,r){ return (R+Math.cos(a)*r).toFixed(2)+" "+(R+Math.sin(a)*r).toFixed(2); }
+
+function drawStats(){
+  var keys = period===1 ? [todayKey()] : keysBack(period);
+  var t=totals(keys), h="", i, n;
+  /* average over the days actually logged, so this agrees with DAYS ON TARGET
+     instead of punishing you for days you never opened the app */
+  var logged=0;
+  for(i=0;i<keys.length;i++) if(totals([keys[i]])._) logged++;
+  var div = period===1 ? 1 : Math.max(1,logged);
+  var L=S.cfg.cats, rows=[];
+  for(i=0;i<L.length;i++) if(t[L[i].i]) rows.push({cat:L[i], m:t[L[i].i]});
+  var label = period===1?"today":(period===7?"this week":"this month");
+
+  h+='<div class="seg-tabs">'
+   + '<button data-p="1" class="'+(period===1?"on":"")+'">Today</button>'
+   + '<button data-p="7" class="'+(period===7?"on":"")+'">Week</button>'
+   + '<button data-p="30" class="'+(period===30?"on":"")+'">Month</button></div>';
+
+  /* part-to-whole + the numbers beside it */
+  var hid=S.cfg.hero||1, hcat=cat(hid);
+  var hpct=t._ ? Math.round((t[hid]||0)/t._*100) : 0;
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:10px">WHERE THE TIME WENT &middot; '
+   + esc(label.toUpperCase())+'</h3>'+donut(rows,t._,{pct:hpct,name:hcat.n});
+  for(i=0;i<rows.length;i++){
+    h+='<div class="lg"><span class="dot" style="'+swatch(rows[i].cat)+'"></span>'
+     + '<span class="nm">'+esc(rows[i].cat.n)+'</span>'
+     + '<span class="v h">'+hrs(rows[i].m).toFixed(1)+'h</span>'
+     + '<span class="v p">'+Math.round(rows[i].m/t._*100)+'%</span></div>';
+  }
+  if(rows.length) h+='<div class="xs dim" style="margin-top:9px">'
+   + hrs(t._).toFixed(1)+'h logged'
+   + (period>1 ? ' over '+logged+' day'+(logged===1?"":"s")+' &middot; '
+       + hrs(t._/div).toFixed(1)+'h a day on average' : ' today')
+   + '</div>';
+  h+='</div>';
+
+  /* against target */
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:4px">AGAINST TARGET</h3>'
+   + '<div class="xs dim" style="margin-bottom:8px">'
+   + (period===1?"hours today":"average hours per logged day")+' &middot; the grey notch is the target</div>';
+  var top=1;
+  for(i=0;i<L.length;i++) top=Math.max(top, L[i].t, hrs((t[L[i].i]||0)/div));
+  for(i=0;i<L.length;i++){
+    var c=L[i], v=hrs((t[c.i]||0)/div), met, mark, aim;
+    if(c.g==="min"){ met=v>=c.t; aim="at least "+c.t+"h"; }
+    else if(c.g==="max"){ met=v<=c.t; aim="at most "+c.t+"h"; }
+    else { met=null; aim="no target"; }
+    mark = met===null ? '<span class="dim">&middot;</span>'
+      : (met?'<span style="color:var(--ok)">&#10003;</span>':'<span style="color:var(--no)">&#10007;</span>');
+    h+='<div class="mt" title="'+esc(c.n+" — "+v.toFixed(1)+"h, "+aim)+'">'
+     + '<span class="nm">'+esc(c.n)+'</span>'
+     + '<span class="track"><span class="fill" style="width:'+Math.min(100,v/top*100)+'%;'+swatch(c)+'"></span>'
+     + (c.g==="none"?"":'<span class="tgt" style="left:'+Math.min(99,c.t/top*100)+'%"></span>')
+     + '</span><span class="v">'+v.toFixed(1)+'h</span><span class="mk">'+mark+'</span></div>';
+  }
+  h+='</div>';
+
+  /* days on target */
+  if(period>1){
+    h+='<div class="card"><h3 class="sm dim" style="margin-bottom:4px">DAYS ON TARGET</h3>'
+     + '<div class="xs dim" style="margin-bottom:8px">out of the days you logged something</div>';
+    for(i=0;i<L.length;i++){
+      if(L[i].g==="none") continue;
+      var hit=0, tot=0;
+      for(n=0;n<keys.length;n++){
+        var dt=totals([keys[n]]); if(!dt._) continue;
+        tot++;
+        var vv=hrs(dt[L[i].i]||0);
+        if(L[i].g==="min" ? vv>=L[i].t : vv<=L[i].t) hit++;
+      }
+      h+='<div class="mt"><span class="nm">'+esc(L[i].n)+'</span>'
+       + '<span class="track"><span class="fill" style="width:'+(tot?hit/tot*100:0)+'%;'+swatch(L[i])+'"></span></span>'
+       + '<span class="v">'+hit+"/"+tot+'</span><span class="mk"></span></div>';
+    }
+    h+='</div>';
+  }
+
+  /* the spreadsheet grid */
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:4px">LAST 14 DAYS</h3>'
+   + '<div class="xs dim" style="margin-bottom:9px">one row per day, one cell per hour, '
+   + clock(0)+' &rarr; '+clock(0)+'</div>';
+  var gk=keysBack(14).reverse();
+  for(i=0;i<gk.length;i++){
+    var m=minutesOf(gk[i]), d=pdk(gk[i]);
+    h+='<div class="gr"><div class="d">'+d.getDate()+"/"+(d.getMonth()+1)+'</div><div class="gcells">';
+    for(n=0;n<24;n++){
+      var bc=domHour(m,n);
+      h+='<div class="gc"'+(bc?' style="'+swatch(cat(bc))+'" title="'+clock(n*60)+' '+esc(cat(bc).n)+'"':'')+'></div>';
+    }
+    h+='</div></div>';
+  }
+  h+='</div>';
+  $view.innerHTML=h;
+}
+
+function heroOpts(){
+  var L=S.cfg.cats, o="", hid=S.cfg.hero||1;
+  for(var i=0;i<L.length;i++)
+    o+='<option value="'+L[i].i+'"'+(L[i].i===hid?" selected":"")+'>'+esc(L[i].n)+'</option>';
+  return o;
+}
+function drawMore(){
+  var L=S.cfg.cats, h="", i;
+  if(!standalone()){
+    h+='<div class="card"><h3 class="sm dim" style="margin-bottom:6px">ON YOUR HOME SCREEN</h3>';
+    if(installEvt){
+      h+='<div class="xs dim">Install it and it opens like any other app, full screen, '
+       + 'with its own icon.</div>'
+       + '<button class="btn pri" id="install">Install the app</button>';
+    }else{
+      h+='<div class="xs dim">Your phone will only offer this for a page served over '
+       + 'https. If you opened this as a file, it cannot be installed &mdash; put it on '
+       + 'GitHub Pages (see the README) and open that address instead. If you are already '
+       + 'on the https address, use Chrome&rsquo;s &#8942; menu &rarr; Add to Home screen.</div>';
+    }
+    h+='</div>';
+  }
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:10px">CATEGORIES &amp; TARGETS</h3>';
+  for(i=0;i<L.length;i++){
+    h+='<div class="set">'
+     + '<span class="dot" style="'+swatch(L[i])+'"></span>'
+     + '<span class="nm"><input type="text" data-cn="'+L[i].i+'" value="'+esc(L[i].n)+'"></span>'
+     + '<select data-cg="'+L[i].i+'">'
+     +   '<option value="min"'+(L[i].g==="min"?" selected":"")+'>&ge;</option>'
+     +   '<option value="max"'+(L[i].g==="max"?" selected":"")+'>&le;</option>'
+     +   '<option value="none"'+(L[i].g==="none"?" selected":"")+'>&mdash;</option>'
+     + '</select>'
+     + '<input type="number" step="0.5" min="0" max="24" data-ct="'+L[i].i+'" value="'+L[i].t+'">'
+     + '<span class="xs dim">h</span></div>';
+  }
+  h+='<button class="btn" id="addcat">+ Add category</button></div>';
+
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:10px">DAY</h3>'
+   + '<div class="set"><span class="nm">Headline in the chart'
+   +   '<br><span class="xs dim">the percentage shown in the middle</span></span>'
+   +   '<select id="hero">'+heroOpts()+'</select></div>'
+   + '<div class="set"><span class="nm">Day starts at</span>'
+   +   '<input type="time" id="dstart" value="'+p2(Math.floor(S.cfg.ds/60))+":"+p2(S.cfg.ds%60)+'"></div>'
+   + '<div class="set"><span class="nm">Carry a block past the day start'
+   +   '<br><span class="xs dim">a day&rsquo;s first block, if it starts at '+clock(0)
+   +   ', also fills yesterday&rsquo;s open tail</span></span>'
+   +   '<input type="checkbox" id="carry"'+(S.cfg.carry?" checked":"")+' style="width:20px;height:20px;flex:none"></div>'
+   + '</div>';
+
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:6px">LOCK</h3>'
+   + '<div class="xs dim" style="margin-bottom:8px">'
+   +   (S.cfg.pin
+        ? 'A code is set. It keeps the app shut if someone picks up your phone.'
+        : 'No code. Anyone holding your unlocked phone can open this.')
+   +   ' It is not encryption &mdash; keep a backup, because a forgotten code means '
+   +   'starting over.</div>'
+   + (S.cfg.pin
+      ? '<button class="btn" id="setpin">Change the code</button>'
+        + '<button class="btn dgr" id="rmpin">Remove the code</button>'
+      : '<button class="btn" id="setpin">Set a code</button>')
+   + '</div>';
+
+  var nd=Object.keys(S.d).length, age=backupAge(), stale=(nd>=3 && (age===null || age>14));
+  h+='<div class="card"><h3 class="sm dim" style="margin-bottom:10px">DATA</h3>'
+   + '<div class="sm dim">'+nd+' day'+(nd===1?"":"s")+' stored &middot; '+(bytes()/1024).toFixed(1)+' KB</div>'
+   + '<div class="sm'+(stale?"":" dim")+'" style="margin-top:2px'+(stale?";color:#9a6b06":"")+'">'
+   +   'Last backup: '+(age===null?"never":(age===0?"today":age+" day"+(age===1?"":"s")+" ago"))
+   +   (stale?" &mdash; worth doing now":"")+'</div>'
+   + '<button class="btn" id="exp">Back up &mdash; copy or download</button>'
+   + '<button class="btn" id="csv">Export CSV grid</button>'
+   + '<button class="btn" id="imp">Restore from backup</button>'
+   + '<button class="btn dgr" id="wipe">Erase everything</button>'
+   + '<div class="xs dim" style="margin-top:12px">Everything is stored on this phone only. Nothing is sent anywhere, '
+   + 'there is no account and no network. Take a backup now and then &mdash; clearing browser data wipes it.</div></div>';
+  $view.innerHTML=h;
+}
+
+/* ---------- sheet ---------- */
+var $scrim=document.getElementById("scrim"), $sheet=document.getElementById("sheet");
+function openSheet(html){
+  $sheet.innerHTML='<div class="grab"></div>'+html;
+  $scrim.className="scrim on";
+  setTimeout(function(){ $sheet.className="sheet on"; },10);
+}
+function closeSheet(){ $sheet.className="sheet"; $scrim.className="scrim"; pending=null; }
+$scrim.onclick=closeSheet;
+
+function askClash(s,e,c,list,skip){
+  pending={s:s,e:e,c:c,skip:skip};
+  var nc=cat(c), h='<h3 style="margin-bottom:6px">That time is already taken</h3>'
+   + '<div class="sm dim">Both cannot be true. Which one is right?</div>'
+   + '<div class="clash"><span class="dot" style="'+swatch(nc)+'"></span>'
+   +   '<span class="sp"><span class="nm">'+esc(nc.n)+'</span><br>'
+   +   '<span class="tm">'+clock(s)+' &rarr; '+clock(e)+' &middot; the one you just entered</span></span></div>';
+  for(var i=0;i<list.length;i++){
+    var oc=cat(list[i].c);
+    h+='<div class="clash"><span class="dot" style="'+swatch(oc)+'"></span>'
+     + '<span class="sp"><span class="nm">'+esc(oc.n)+'</span><br>'
+     + '<span class="tm">'+clock(list[i].s)+' &rarr; '+clock(list[i].e)+' &middot; already logged</span></span></div>';
+  }
+  h+='<button class="btn pri" id="keepnew">Keep '+esc(nc.n)+'</button>'
+   + '<button class="btn" id="keepold">Keep what is already there</button>';
+  openSheet(h);
+}
+
+function editSeg(idx){
+  var segs=getSegs(day), g=segs[idx], L=S.cfg.cats, i;
+  var h='<h3 style="margin-bottom:12px">Edit block</h3>'
+   + '<div class="field"><span class="lbl">STARTED</span><input type="time" id="efin" value="'+clock(g.s)+'"></div>'
+   + '<div class="field"><span class="lbl">UNTIL</span><input type="time" id="euin" value="'+clock(g.e)+'"></div>'
+   + '<div class="prev" id="eprev"></div><div class="cats" style="margin-bottom:6px">';
+  for(i=0;i<L.length;i++){
+    h+='<button class="cat'+(L[i].i===g.c?" on":"")+'" data-ec="'+L[i].i+'"'
+     + (L[i].i===g.c?' style="border-color:'+L[i].c+'"':'')+'>'
+     + '<span class="dot" style="'+swatch(L[i])+'"></span>'+esc(L[i].n)+'</button>';
+  }
+  h+='</div><button class="btn pri" id="esave">Save changes</button>'
+   + '<button class="btn dgr" id="edel">Delete this block</button>'
+   + '<button class="btn" id="eclose">Cancel</button>';
+  openSheet(h);
+  $sheet.setAttribute("data-idx",idx);
+  $sheet.setAttribute("data-cat",g.c);
+  updateEPrev();
+}
+function updateEPrev(){
+  var el=document.getElementById("eprev"); if(!el) return;
+  var sp=readSpan("efin","euin");
+  if(!sp){ el.innerHTML="&nbsp;"; return; }
+  el.className = sp.bad?"prev bad":"prev";
+  el.innerHTML = sp.bad ? "&ldquo;until&rdquo; has to come after &ldquo;started&rdquo;"
+    : "this block is <b>"+dur(sp.e-sp.s)+"</b> long";
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(ev){
+  var el=ev.target, hit=null;
+  while(el && el!==document.body){
+    if(el.tagName==="BUTTON"||(el.getAttribute&&el.getAttribute("data-seg"))){ hit=el; break; }
+    el=el.parentNode;
+  }
+  if(!hit) return;
+  var id=hit.id, A=function(n){ return hit.getAttribute(n); };
+
+  if(A("data-v")){ view=A("data-v"); draw(); window.scrollTo(0,0); return; }
+  if(A("data-go")){
+    var gn=+A("data-go");
+    if(gn>0 && day===todayKey()) return;
+    day=shift(day,gn); picked=0; draw(); return;
+  }
+  if(A("data-now")){
+    document.getElementById(A("data-now")).value=clock(nowOff()); updatePrev(); return;
+  }
+  if(A("data-cat")){                      /* select only; the Add button commits */
+    picked = (picked===+A("data-cat")) ? 0 : +A("data-cat");
+    paintPick(); return;                  /* never redraw here: it would clear the times */
+  }
+  if(id==="addbtn"){
+    if(!picked){ toast("Pick a category"); return; }
+    var sp=readSpan("fin","uin");
+    if(!sp){ toast("Fill in both times"); return; }
+    if(sp.bad){ toast("“Until” must come after “started”"); return; }
+    var cl=clashes(day,sp.s,sp.e,-1);
+    if(cl.length){ askClash(sp.s,sp.e,picked,cl,-1); return; }
+    commit(sp.s,sp.e,picked);
+    return;
+  }
+  if(id==="keepnew"){
+    var p=pending; closeSheet();
+    if(!p) return;
+    if(p.skip>=0){ var a0=getSegs(day); a0.splice(p.skip,1); setSegs(day,a0); }
+    commit(p.s,p.e,p.c);
+    return;
+  }
+  if(id==="keepold"){ closeSheet(); toast("Kept what was there"); return; }
+
+  if(A("data-seg")!==null && A("data-seg")!==""){ editSeg(+A("data-seg")); return; }
+
+  if(A("data-ec")){
+    $sheet.setAttribute("data-cat",A("data-ec"));
+    var bs=$sheet.getElementsByTagName("button");
+    for(var b=0;b<bs.length;b++){
+      var vv=bs[b].getAttribute("data-ec");
+      if(vv){
+        bs[b].className = (vv===A("data-ec")) ? "cat on" : "cat";
+        bs[b].style.borderColor = (vv===A("data-ec")) ? cat(+vv).c : "";
+      }
+    }
+    return;
+  }
+  if(id==="esave"){
+    var i2=+$sheet.getAttribute("data-idx");
+    var s2=readSpan("efin","euin");
+    if(!s2||s2.bad){ toast("“Until” must come after “started”"); return; }
+    var c2=+$sheet.getAttribute("data-cat");
+    var cl2=clashes(day,s2.s,s2.e,i2);
+    if(cl2.length){ askClash(s2.s,s2.e,c2,cl2,i2); return; }
+    var a2=getSegs(day); a2.splice(i2,1); setSegs(day,a2);
+    closeSheet(); addBlock(day,s2.s,s2.e,c2); draw(); return;
+  }
+  if(id==="edel"){
+    var i3=+$sheet.getAttribute("data-idx"), a3=getSegs(day);
+    a3.splice(i3,1); setSegs(day,a3); closeSheet(); draw(); return;
+  }
+  if(id==="eclose"){ closeSheet(); return; }
+  if(id==="install"){
+    if(!installEvt){ toast("Not available here"); return; }
+    installEvt.prompt();
+    installEvt.userChoice.then(function(c){
+      if(c && c.outcome==="accepted"){ installEvt=null; toast("Installing"); }
+      else toast("Install cancelled");
+      if(view==="more") drawMore();
+    });
+    return;
+  }
+  if(id==="unlock"){ tryUnlock(); return; }
+  if(id==="forgot"){
+    openSheet('<h3 style="margin-bottom:10px">Forgotten code</h3>'
+      + '<div class="sm dim">There is no way round it &mdash; the code is the only key. '
+      + 'If you have a backup, erase the app and restore from it. If you do not, erasing '
+      + 'loses what is stored here.</div>'
+      + '<button class="btn dgr" id="wipego">Erase and start over</button>'
+      + '<button class="btn" id="eclose">Back</button>');
+    return;
+  }
+  if(id==="setpin"){
+    openSheet('<h3 style="margin-bottom:6px">'+(S.cfg.pin?"Change the code":"Set a code")+'</h3>'
+      + '<div class="sm dim" style="margin-bottom:12px">Four digits or more. '
+      + 'Write it down somewhere &mdash; there is no reset.</div>'
+      + '<input type="password" inputmode="numeric" id="np" autocomplete="off"'
+      +   ' style="width:100%;text-align:center;letter-spacing:7px;font-size:19px">'
+      + '<button class="btn pri" id="savepin">Save the code</button>'
+      + '<button class="btn" id="eclose">Cancel</button>');
+    return;
+  }
+  if(id==="savepin"){
+    var np=document.getElementById("np").value.replace(/\s/g,"");
+    if(np.length<4){ toast("Use at least four digits"); return; }
+    S.cfg.pin=pinHash(np); save(); closeSheet(); toast("Code set"); draw(); return;
+  }
+  if(id==="rmpin"){
+    S.cfg.pin=""; save(); toast("Code removed"); draw(); return;
+  }
+
+  if(A("data-p")){ period=+A("data-p"); draw(); window.scrollTo(0,0); return; }
+
+  if(id==="addcat"){
+    var mx=0; S.cfg.cats.forEach(function(c){ if(c.i>mx) mx=c.i; });
+    if(mx>=60){ toast("That is plenty of categories"); return; }
+    var slot=S.cfg.cats.length+1;
+    S.cfg.cats.push({i:mx+1,n:"New category",c:slotColor(slot),x:slotTex(slot),t:0,g:"none"});
+    save(); draw(); return;
+  }
+  if(id==="exp"){
+    openSheet('<h3 style="margin-bottom:10px">Backup</h3>'
+      + '<div class="sm dim" style="margin-bottom:10px">Copy this and mail it to yourself. '
+      + 'Pasting it into Restore brings everything back. Sending it opens your phone&rsquo;s '
+      + 'share sheet, so you can drop it straight into Google Drive.</div>'
+      + '<textarea id="expt" readonly>'+esc(JSON.stringify(S))+'</textarea>'
+      + '<button class="btn pri" id="shr">Send to Drive, Gmail, anywhere</button>'
+      + '<button class="btn" id="dl">Download to this phone</button>'
+      + '<button class="btn" id="cpy">Copy to clipboard</button>'
+      + '<button class="btn" id="eclose">Close</button>');
+    return;
+  }
+  if(id==="cpy"){
+    var ta=document.getElementById("expt");
+    ta.removeAttribute("readonly"); ta.focus(); ta.select(); ta.setSelectionRange(0,999999);
+    var okc=false; try{ okc=document.execCommand("copy"); }catch(e){}
+    ta.setAttribute("readonly","readonly");
+    if(navigator.clipboard){ try{ navigator.clipboard.writeText(ta.value); okc=true; }catch(e){} }
+    if(okc) markBackedUp();
+    toast(okc?"Copied":"Select it and copy"); return;
+  }
+  if(id==="shr"){
+    shareFile("time-backup-"+todayKey()+".json",JSON.stringify(S),"application/json",
+      function(ok,code){
+        if(ok){ markBackedUp(); if(view==="more") drawMore(); toast("Backup sent"); }
+        else toast(shareMsg(code));
+      });
+    return;
+  }
+  if(id==="dl"){
+    saveFile("time-backup-"+todayKey()+".json",JSON.stringify(S),"application/json",
+      function(ok,code){
+        if(ok){ markBackedUp(); if(view==="more") drawMore(); toast("Backup saved"); }
+        else toast(saveMsg(code));
+      });
+    return;
+  }
+  if(id==="shrcsv"){
+    shareFile("time-"+todayKey()+".csv",document.getElementById("expt").value,"text/csv",
+      function(ok,code){ toast(ok?"CSV sent":shareMsg(code)); });
+    return;
+  }
+  if(id==="dlcsv"){
+    saveFile("time-"+todayKey()+".csv",document.getElementById("expt").value,"text/csv",
+      function(ok,code){ toast(ok?"CSV saved":saveMsg(code)); });
+    return;
+  }
+  if(id==="csv"){
+    var ks=Object.keys(S.d).sort(), out="Date", q,r2,hh;
+    for(q=0;q<24;q++) out+=","+clock(q*60)+"-"+clock((q+1)*60);
+    out+="\n";
+    for(r2=0;r2<ks.length;r2++){
+      var mm=minutesOf(ks[r2]); out+=ks[r2];
+      for(hh=0;hh<24;hh++){ var bc=domHour(mm,hh); out+=","+(bc?cat(bc).n:""); }
+      out+="\n";
+    }
+    openSheet('<h3 style="margin-bottom:10px">CSV grid</h3>'
+      + '<div class="sm dim" style="margin-bottom:10px">Same shape as your spreadsheet: one row per day, '
+      + '24 hourly columns. Copy and paste into Excel.</div>'
+      + '<textarea id="expt" readonly>'+esc(out)+'</textarea>'
+      + '<button class="btn pri" id="shrcsv">Send to Drive, Gmail, anywhere</button>'
+      + '<button class="btn" id="dlcsv">Download to this phone</button>'
+      + '<button class="btn" id="cpy">Copy to clipboard</button>'
+      + '<button class="btn" id="eclose">Close</button>');
+    return;
+  }
+  if(id==="imp"){
+    openSheet('<h3 style="margin-bottom:10px">Restore</h3>'
+      + '<div class="sm dim" style="margin-bottom:10px">Paste a backup. This replaces everything stored right now.</div>'
+      + '<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain"'
+      +   ' style="width:100%;margin-bottom:9px;font-size:12.5px">'
+      + '<textarea id="impt" placeholder="or paste a backup here"></textarea>'
+      + '<button class="btn pri" id="impgo">Restore</button><button class="btn" id="eclose">Close</button>');
+    return;
+  }
+  if(id==="impgo"){
+    var v2=document.getElementById("impt").value.replace(/^\s+|\s+$/g,"");
+    try{
+      var o2=JSON.parse(v2);
+      if(!o2||!o2.d||(o2.v!==2&&o2.v!==3)) throw new Error("bad");
+      S=o2; load2();
+      save(); closeSheet(); day=todayKey(); toast("Restored"); draw();
+    }catch(e){ toast("That backup did not read"); }
+    return;
+  }
+  if(id==="wipe"){
+    openSheet('<h3 style="margin-bottom:10px">Erase everything?</h3>'
+      + '<div class="sm dim">Every logged day and your settings, with no undo. '
+      + 'Take a backup first if you are unsure.</div>'
+      + '<button class="btn dgr" id="wipego">Yes, erase</button>'
+      + '<button class="btn" id="eclose">Cancel</button>');
+    return;
+  }
+  if(id==="wipego"){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    S=null; load(); day=todayKey(); picked=0; closeSheet(); toast("Erased"); draw(); return;
+  }
+});
+
+function commit(s,e,c){
+  var carried=addBlock(day,s,e,c);
+  if(navigator.vibrate) try{ navigator.vibrate(8); }catch(err){}
+  toast(cat(c).n+" &middot; "+dur((e===0?1440:e)-s)+(carried?" +yesterday":""));
+  picked=0;                      /* both fields and the pick reset for the next block */
+  draw();
+}
+/* normalise a restored blob the same way load() does */
+function load2(){
+  if(S.v===2) S.v=3;
+  if(!S.cfg) S.cfg=defState().cfg;
+  if(!S.cfg.cats||!S.cfg.cats.length) S.cfg.cats=defState().cfg.cats;
+  if(typeof S.cfg.ds!=="number") S.cfg.ds=420;
+  if(!S.cfg.hero) S.cfg.hero=1;
+  if(!S.cfg.bk) S.cfg.bk=0;
+  if(typeof S.cfg.pin!=="string") S.cfg.pin="";
+  if(!S.d) S.d={};
+  restep();
+}
+
+function onField(ev){
+  var el=ev.target, g=function(n){ return el.getAttribute(n); };
+  if(el.id==="fin"||el.id==="uin"){ updatePrev(); return; }
+  if(el.id==="efin"||el.id==="euin"){ updateEPrev(); return; }
+  if(g("data-cn")){ cat(+g("data-cn")).n=el.value.replace(/^\s+|\s+$/g,"")||"Untitled"; save(); return; }
+  if(g("data-ct")){ cat(+g("data-ct")).t=Math.max(0,Math.min(24,+el.value||0)); save(); return; }
+  if(g("data-cg")){ cat(+g("data-cg")).g=el.value; save(); draw(); return; }
+  if(el.id==="dstart" && el.value){ S.cfg.ds=rawMin(el.value); save(); draw(); return; }
+  if(el.id==="carry"){ S.cfg.carry=el.checked?1:0; save(); return; }
+  if(el.id==="hero"){ S.cfg.hero=+el.value; save(); return; }
+  if(el.id==="impfile"){
+    var fl=el.files && el.files[0];
+    if(!fl) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var ta=document.getElementById("impt");
+      if(ta){ ta.value=String(rd.result); toast("File read — now tap Restore"); }
+    };
+    rd.onerror=function(){ toast("Could not read that file"); };
+    rd.readAsText(fl);
+    return;
+  }
+}
+document.addEventListener("change",onField);
+document.addEventListener("input",onField);
+
+var $toast=document.getElementById("toast"), tt=null;
+function toast(m){
+  $toast.innerHTML=m; $toast.className="toast on";
+  clearTimeout(tt); tt=setTimeout(function(){ $toast.className="toast"; },1700);
+}
+
+load();
+try{ localStorage.setItem(KEY+"t","1"); localStorage.removeItem(KEY+"t"); }
+catch(e){ noStore=true; }
+day=todayKey();
+locked=!!S.cfg.pin;
+draw();
+})();
+</script>
+
+<script>
+/* Offline support. Registered only over http(s) — a file:// page has no
+   service worker, which is exactly why the app cannot be installed from one. */
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
